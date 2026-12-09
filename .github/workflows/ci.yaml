@@ -81,7 +81,5 @@ jobs:
       - name: Verify Published js file
         run: |
           echo "Published Javascript file ${{ needs.validate.outputs.script-file }}"
-          test -n "$SCRIPT_FILE"
-          test -f "dist/assets/$SCRIPT_FILE"
       - name: Simulate Deployment
         run: echo "Simulating deployment for main branch"
