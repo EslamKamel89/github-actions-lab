@@ -57,8 +57,17 @@ jobs:
           retention-days: 3
   deploy:
     needs: validate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
+      - name: Download Build Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-files
+          path: dist/
+      - name: Inspect build artifact
+        run: |
+          ls -R dist/
+          test -f dist/index.html
       - name: Simulate Deployment
         run: echo "Simulating deployment for main branch"
