@@ -1,0 +1,19 @@
+name: Job Output Demo
+on: workflow_dispatch
+jobs:
+    producer:
+        runs-on: ubuntu-latest
+        outputs:
+            message: ${{ steps.publish.outputs.greeting }}
+        steps:
+            - name: Generate Output
+              id: publish
+              run: echo "greeting=Hello world" >> "$GITHUB_OUTPUT"
+    consumer:
+        needs: producer
+        runs-on: ubuntu-latest
+        steps:
+            - name: Read output
+              env:
+                  MESSAGE: ${{ needs.producer.outputs.message }}
+              run: echo "$MESSAGE"
