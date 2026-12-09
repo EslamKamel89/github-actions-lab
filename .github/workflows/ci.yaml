@@ -1,57 +1,64 @@
 name: Continuous Integration
 
 on:
-    push:
-        branches:
-            - "main"
-            - "dev-*"
-            - "feat/**"
-            - "!feat/experimental/**"
-        paths:
-            - "src/**"
-            - "package.json"
-            - "package-lock.json"
-            - "vite.config.js"
-            - "eslint.config.js"
-            - "index.html"
+  push:
+    branches:
+      - "main"
+      - "dev-*"
+      - "feat/**"
+      - "!feat/experimental/**"
+    paths:
+      - "src/**"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.js"
+      - "eslint.config.js"
+      - "index.html"
 
-    pull_request:
-        types: [opened, edited, synchronize]
-        branches: [main]
-        paths-ignore:
-            - "docs/**"
-    workflow_dispatch:
+  pull_request:
+    types: [opened, edited, synchronize]
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+  workflow_dispatch:
 permissions:
-    contents: read
+  contents: read
 jobs:
-    validate:
-        runs-on: ubuntu-latest
-        steps:
-            - name: Inspect Event
-              run: |
-                  echo "Event: ${{ github.event_name }}"
-                  echo "Activity: ${{ github.event.action }}"
-                  echo "Ref: ${{ github.ref }}"
-                  echo "Head: ${{ github.head_ref }}"
-                  echo "Base: ${{ github.base_ref }}"
-            - name: checkout repositroy
-              uses: actions/checkout@v7
-            - name: Setup node js
-              uses: actions/setup-node@v7
-              with:
-                  node-version: 24
-            - name: Install dependencies
-              run: npm install
-            - name: Run Lint
-              run: npm run lint
-            - name: Run Tests
-              run: npm test
-            - name: Build
-              run: npm run build
-    deploy:
-        needs: validate
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        runs-on: ubuntu-latest
-        steps:
-            - name: Simulate Deployment
-              run: echo "Simulating deployment for main branch"
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect Event
+        run: |
+          echo "Event: ${{ github.event_name }}"
+          echo "Activity: ${{ github.event.action }}"
+          echo "Ref: ${{ github.ref }}"
+          echo "Head: ${{ github.head_ref }}"
+          echo "Base: ${{ github.base_ref }}"
+      - name: checkout repositroy
+        uses: actions/checkout@v7
+      - name: Setup node js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm install
+      - name: Run Lint
+        run: npm run lint
+      - name: Run Tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-files
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
+  deploy:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Simulate Deployment
+        run: echo "Simulating deployment for main branch"
