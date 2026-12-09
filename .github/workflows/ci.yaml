@@ -26,6 +26,8 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    outputs:
+      script-file: ${{ steps.publish.outputs.script-file }}
     steps:
       - name: Inspect Event
         run: |
@@ -76,5 +78,10 @@ jobs:
         run: |
           ls -R dist/
           test -f dist/index.html
+      - name: Verify Published js file
+        run: |
+          echo "Published Javascript file ${{ needs.validate.outputs.script-file }}"
+          test -n "$SCRIPT_FILE"
+          test -f "dist/assets/$SCRIPT_FILE"
       - name: Simulate Deployment
         run: echo "Simulating deployment for main branch"
