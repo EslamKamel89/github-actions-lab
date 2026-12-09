@@ -42,8 +42,14 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Cache npm Dependencies
+        id: npm-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package-lock.json') }}
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Run Lint
         run: npm run lint
       - name: Run Tests
